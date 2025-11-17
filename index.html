@@ -7,31 +7,143 @@
     <style>
         body {
             margin: 0;
-            padding: 20px;
+            padding: 0;
             background-color: #1e90ff;
             font-family: Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
         }
 
-        .login-section {
-            margin-bottom: 20px;
+        /* Екран входу */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1e90ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             text-align: center;
+            min-width: 300px;
+        }
+
+        .login-title {
+            color: #1e90ff;
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: bold;
         }
 
         .login-input {
-            padding: 10px;
+            padding: 12px;
             font-size: 16px;
-            margin: 5px;
-            border: 2px solid #000;
-            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #1e90ff;
+            border-radius: 8px;
+            width: 80%;
         }
 
         .login-btn {
-            padding: 10px 20px;
+            padding: 12px 30px;
             font-size: 16px;
             background-color: gold;
             border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-weight: bold;
+        }
+
+        .admin-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
             border-radius: 5px;
             cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* Екран гри */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .settings-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 12px;
+        }
+
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .settings-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .user-details {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .logout-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
         }
 
         .coins-display {
@@ -46,8 +158,6 @@
         .character {
             width: 200px;
             height: 200px;
-            display: block;
-            margin: 0 auto;
             transition: transform 0.1s;
             cursor: pointer;
         }
@@ -65,16 +175,35 @@
             pointer-events: none;
         }
 
-        .admin-link {
+        /* Модальне вікно пароля */
+        .password-modal {
+            display: none;
             position: fixed;
-            top: 10px;
-            right: 10px;
-            padding: 10px;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .password-form {
             background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .password-input {
+            padding: 10px;
+            font-size: 16px;
+            margin: 10px 0;
+            width: 80%;
+            border: 2px solid #1e90ff;
             border-radius: 5px;
-            text-decoration: none;
-            color: #1e90ff;
-            font-weight: bold;
         }
 
         @keyframes floatUp {
@@ -90,24 +219,73 @@
     </style>
 </head>
 <body>
-    <a href="bd.html" class="admin-link">База даних</a>
-
-    <div class="login-section">
-        <input type="text" id="userName" class="login-input" placeholder="Введіть ваше ім'я">
-        <input type="email" id="userEmail" class="login-input" placeholder="Введіть ваш email">
-        <button class="login-btn" onclick="login()">Увійти в гру</button>
+    <!-- Екран входу -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-title">Brawl Stars Clicker</div>
+            <input type="text" id="userName" class="login-input" placeholder="Введіть ваше ім'я">
+            <input type="email" id="userEmail" class="login-input" placeholder="Введіть ваш email">
+            <div>
+                <button class="login-btn" onclick="login()">Увійти в гру</button>
+            </div>
+            <button class="admin-btn" onclick="showPasswordModal()">База даних (тільки для розробника)</button>
+        </div>
     </div>
 
-    <div class="coins-display" id="coins">0 монет</div>
-    <img src="ash.png" alt="Ash" class="character" id="character">
+    <!-- Екран гри -->
+    <div class="game-screen" id="gameScreen">
+        <div class="user-info">
+            <span id="currentUserInfo">Гравець: </span>
+            <button class="settings-btn" onclick="showSettings()">⚙️</button>
+        </div>
+        
+        <div class="coins-display" id="coins">0 монет</div>
+        <img src="ash.png" alt="Ash" class="character" id="character">
+    </div>
+
+    <!-- Модальне вікно налаштувань -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-form">
+            <h3>Налаштування</h3>
+            <div class="user-details">
+                <p><strong>Ім'я:</strong> <span id="settingsUserName"></span></p>
+                <p><strong>Email:</strong> <span id="settingsUserEmail"></span></p>
+                <p><strong>Монети:</strong> <span id="settingsUserCoins"></span></p>
+            </div>
+            <button class="logout-btn" onclick="logout()">Вийти з акаунту</button>
+            <div style="margin-top: 15px;">
+                <button class="admin-btn" onclick="showPasswordModalFromSettings()">База даних</button>
+                <button class="login-btn" onclick="hideSettings()" style="background-color: #666;">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для пароля -->
+    <div class="password-modal" id="passwordModal">
+        <div class="password-form">
+            <h3>Доступ до бази даних</h3>
+            <p>Введіть пароль розробника:</p>
+            <input type="password" id="devPassword" class="password-input" placeholder="Секретний пароль">
+            <div>
+                <button class="login-btn" onclick="checkPassword()">Увійти</button>
+                <button class="admin-btn" onclick="hidePasswordModal()">Скасувати</button>
+            </div>
+            <p id="passwordError" style="color: red; margin-top: 10px; display: none;">Невірний пароль!</p>
+        </div>
+    </div>
 
     <script>
         let coins = 0;
         let currentUser = null;
         const character = document.getElementById('character');
         const coinsDisplay = document.getElementById('coins');
+        const loginScreen = document.getElementById('loginScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        
+        // Секретний пароль розробника
+        const DEVELOPER_PASSWORD = "admin123";
 
-        // Перевірка чи користувач вже залогінений
+        // Перевірка чи користувач вже залогінений при завантаженні
         function checkLogin() {
             const savedUser = localStorage.getItem('currentUser');
             const savedCoins = localStorage.getItem('userCoins');
@@ -115,9 +293,31 @@
             if (savedUser && savedCoins) {
                 currentUser = JSON.parse(savedUser);
                 coins = parseInt(savedCoins);
-                coinsDisplay.textContent = coins + ' монет';
-                updateDatabase();
+                
+                // Показуємо екран гри
+                showGameScreen();
+            } else {
+                // Показуємо екран входу
+                showLoginScreen();
             }
+        }
+
+        // Показати екран гри
+        function showGameScreen() {
+            loginScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            coinsDisplay.textContent = coins + ' монет';
+            document.getElementById('currentUserInfo').textContent = 
+                `Гравець: ${currentUser.name}`;
+            
+            // Оновлюємо базу даних
+            updateDatabase();
+        }
+
+        // Показати екран входу
+        function showLoginScreen() {
+            loginScreen.style.display = 'flex';
+            gameScreen.style.display = 'none';
         }
 
         // Функція входу
@@ -132,13 +332,81 @@
                     loginTime: new Date().toLocaleString()
                 };
                 
+                // Зберігаємо дані користувача
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
                 localStorage.setItem('userCoins', coins.toString());
                 
-                updateDatabase();
-                alert('Вітаємо в грі, ' + name + '!');
+                // Показуємо екран гри
+                showGameScreen();
             } else {
                 alert('Будь ласка, заповніть всі поля!');
+            }
+        }
+
+        // Показати налаштування
+        function showSettings() {
+            document.getElementById('settingsUserName').textContent = currentUser.name;
+            document.getElementById('settingsUserEmail').textContent = currentUser.email;
+            document.getElementById('settingsUserCoins').textContent = coins + ' монет';
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        // Сховати налаштування
+        function hideSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        // Функція виходу
+        function logout() {
+            if (confirm('Ви впевнені, що хочете вийти?')) {
+                currentUser = null;
+                coins = 0;
+                
+                // Видаляємо дані користувача
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userCoins');
+                
+                // Очищаємо поля
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                
+                // Сховати модальні вікна
+                hideSettings();
+                
+                // Показуємо екран входу
+                showLoginScreen();
+            }
+        }
+
+        // Показати модальне вікно пароля з налаштувань
+        function showPasswordModalFromSettings() {
+            hideSettings();
+            showPasswordModal();
+        }
+
+        // Показати модальне вікно пароля
+        function showPasswordModal() {
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('devPassword').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        }
+
+        // Сховати модальне вікно пароля
+        function hidePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+        }
+
+        // Перевірити пароль
+        function checkPassword() {
+            const password = document.getElementById('devPassword').value;
+            const errorElement = document.getElementById('passwordError');
+            
+            if (password === DEVELOPER_PASSWORD) {
+                // Пароль вірний - переходимо до бази даних
+                window.location.href = 'bd.html';
+            } else {
+                // Невірний пароль
+                errorElement.style.display = 'block';
             }
         }
 
@@ -186,6 +454,33 @@
         // Обробники подій
         character.addEventListener('click', addCoin);
         document.addEventListener('DOMContentLoaded', checkLogin);
+
+        // Закрити модальне вікно при кліку на фон
+        document.getElementById('settingsModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                hideSettings();
+            }
+        });
+
+        document.getElementById('passwordModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                hidePasswordModal();
+            }
+        });
+
+        // Enter для пароля
+        document.getElementById('devPassword').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Enter для полів входу
+        document.getElementById('userEmail').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                login();
+            }
+        });
     </script>
 </body>
 </html>

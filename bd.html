@@ -13,14 +13,35 @@
             font-family: Arial, sans-serif;
         }
 
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
         .back-link {
-            display: inline-block;
             padding: 10px 20px;
             background-color: #1e90ff;
             color: white;
             text-decoration: none;
             border-radius: 5px;
-            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .stats {
+            background-color: #34495e;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
         }
 
         .database-table {
@@ -29,6 +50,7 @@
             background-color: #34495e;
             border-radius: 10px;
             overflow: hidden;
+            margin-top: 20px;
         }
 
         .database-table th,
@@ -47,9 +69,26 @@
             background-color: #3d566e;
         }
 
-        .coins-count {
+        .coins-input {
+            width: 80px;
+            padding: 5px;
+            border: 2px solid gold;
+            border-radius: 5px;
+            background-color: #2c3e50;
             color: gold;
             font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .save-btn {
+            padding: 6px 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
         }
 
         .no-data {
@@ -58,64 +97,185 @@
             color: #95a5a6;
             font-size: 18px;
         }
+
+        .access-denied {
+            text-align: center;
+            padding: 40px;
+            color: #ff4444;
+            font-size: 24px;
+        }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">← Назад до гри</a>
+    <div class="header">
+        <a href="index.html" class="back-link">← Назад до гри</a>
+        <button class="logout-btn" onclick="logout()">Вийти з бази даних</button>
+    </div>
     
-    <h1>База даних гравців</h1>
+    <h1>База даних гравців 🔒</h1>
+    
+    <div class="stats">
+        <div>Загальна кількість гравців: <span id="totalPlayers">0</span></div>
+        <div>Загальна кількість монет: <span id="totalCoins">0</span></div>
+    </div>
     
     <div id="databaseContent">
-        <table class="database-table" id="playersTable">
-            <thead>
-                <tr>
-                    <th>Ім'я</th>
-                    <th>Email</th>
-                    <th>Монети</th>
-                    <th>Час входу</th>
-                    <th>Останнє оновлення</th>
-                </tr>
-            </thead>
-            <tbody id="playersTableBody">
-                <!-- Дані будуть додані через JavaScript -->
-            </tbody>
-        </table>
+        <!-- Дані будуть завантажені через JavaScript -->
     </div>
 
     <script>
-        function loadDatabase() {
-            const database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
-            const tableBody = document.getElementById('playersTableBody');
+        function checkAccess() {
+            const hasAccess = sessionStorage.getItem('dbAccess') === 'true';
             
-            tableBody.innerHTML = '';
+            if (!hasAccess) {
+                document.getElementById('databaseContent').innerHTML = `
+                    <div class="access-denied">
+                        <h2>⛔ Доступ заборонено</h2>
+                        <p>У вас немає прав для перегляду бази даних</p>
+                        <p><a href="index.html" style="color: #1e90ff;">Повернутися до гри</a></p>
+                    </div>
+                `;
+                return false;
+            }
+            return true;
+        }
+
+        function loadDatabase() {
+            if (!checkAccess()) return;
+
+            const database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+            const tableBody = document.getElementById('databaseContent');
+            
+            // Оновлюємо статистику
+            updateStats(database);
+            
+            let html = `
+                <table class="database-table">
+                    <thead>
+                        <tr>
+                            <th>Ім'я</th>
+                            <th>Email</th>
+                            <th>Монети</th>
+                            <th>Дія</th>
+                            <th>Час входу</th>
+                            <th>Останнє оновлення</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
             
             if (Object.keys(database).length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="5" class="no-data">Немає даних про гравців</td></tr>';
-                return;
+                html += `<tr><td colspan="6" class="no-data">Немає даних про гравців</td></tr>`;
+            } else {
+                // Сортуємо гравців за кількістю монет (за спаданням)
+                const sortedPlayers = Object.values(database).sort((a, b) => b.coins - a.coins);
+                
+                sortedPlayers.forEach(player => {
+                    html += `
+                        <tr>
+                            <td>${player.name}</td>
+                            <td>${player.email}</td>
+                            <td>
+                                <input type="number" 
+                                       id="coins-${player.email}" 
+                                       class="coins-input" 
+                                       value="${player.coins}"
+                                       min="0">
+                            </td>
+                            <td>
+                                <button class="save-btn" onclick="savePlayerCoins('${player.email}')">
+                                    💾 Зберегти
+                                </button>
+                            </td>
+                            <td>${player.loginTime}</td>
+                            <td>${player.lastUpdate}</td>
+                        </tr>
+                    `;
+                });
             }
             
-            // Сортуємо гравців за кількістю монет (за спаданням)
-            const sortedPlayers = Object.values(database).sort((a, b) => b.coins - a.coins);
-            
-            sortedPlayers.forEach(player => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td>${player.name}</td>
-                    <td>${player.email}</td>
-                    <td class="coins-count">${player.coins} монет</td>
-                    <td>${player.loginTime}</td>
-                    <td>${player.lastUpdate}</td>
-                `;
-                
-                tableBody.appendChild(row);
-            });
+            html += `</tbody></table>`;
+            tableBody.innerHTML = html;
         }
-        
-        // Оновлюємо базу даних кожні 2 секунди
+
+        function updateStats(database) {
+            const players = Object.values(database);
+            const totalPlayers = players.length;
+            const totalCoins = players.reduce((sum, player) => sum + player.coins, 0);
+            
+            document.getElementById('totalPlayers').textContent = totalPlayers;
+            document.getElementById('totalCoins').textContent = totalCoins;
+        }
+
+        function savePlayerCoins(email) {
+            const inputElement = document.getElementById(`coins-${email}`);
+            const newCoins = parseInt(inputElement.value);
+            
+            if (!isNaN(newCoins) && newCoins >= 0) {
+                let database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+                
+                if (database[email]) {
+                    // Оновлюємо монети в базі даних
+                    database[email].coins = newCoins;
+                    database[email].lastUpdate = new Date().toLocaleString();
+                    
+                    // Зберігаємо оновлену базу даних
+                    localStorage.setItem('gameDatabase', JSON.stringify(database));
+                    
+                    // Оновлюємо монети в грі, якщо цей гравець зараз активний
+                    updateGameCoins(email, newCoins);
+                    
+                    // Перезавантажуємо таблицю
+                    loadDatabase();
+                    
+                    alert(`Монети для ${database[email].name} оновлено до ${newCoins}`);
+                }
+            } else {
+                alert('Будь ласка, введіть коректне число монет');
+                inputElement.focus();
+            }
+        }
+
+        function updateGameCoins(email, newCoins) {
+            // Оновлюємо монети в грі, якщо цей гравець зараз залогінений
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            
+            if (currentUser && currentUser.email === email) {
+                // Оновлюємо монети в localStorage гри
+                localStorage.setItem('userCoins', newCoins.toString());
+                
+                // Можна також оновити сторінку гри, якщо вона відкрита
+                // Це спрацює, якщо гра відкрита в іншій вкладці
+                if (window.opener && !window.opener.closed) {
+                    window.opener.location.reload();
+                }
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('dbAccess');
+            window.location.href = 'index.html';
+        }
+
+        // Перевіряємо доступ при завантаженні сторінки
         document.addEventListener('DOMContentLoaded', function() {
+            if (document.referrer.includes('index.html')) {
+                sessionStorage.setItem('dbAccess', 'true');
+            }
+            
             loadDatabase();
-            setInterval(loadDatabase, 2000);
+        });
+
+        // Додаємо обробник Enter для полів вводу
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                // Знаходимо батьківський рядок та email
+                const input = event.target;
+                if (input.classList.contains('coins-input')) {
+                    const email = input.id.replace('coins-', '');
+                    savePlayerCoins(email);
+                }
+            }
         });
     </script>
 </body>
