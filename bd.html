@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База даних - Brawl Stars Clicker</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #1e90ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .database-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .database-table th,
+        .database-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #46637f;
+        }
+
+        .database-table th {
+            background-color: #1e90ff;
+            color: white;
+        }
+
+        .database-table tr:hover {
+            background-color: #3d566e;
+        }
+
+        .coins-count {
+            color: gold;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Назад до гри</a>
+    
+    <h1>База даних гравців</h1>
+    
+    <div id="databaseContent">
+        <table class="database-table" id="playersTable">
+            <thead>
+                <tr>
+                    <th>Ім'я</th>
+                    <th>Email</th>
+                    <th>Монети</th>
+                    <th>Час входу</th>
+                    <th>Останнє оновлення</th>
+                </tr>
+            </thead>
+            <tbody id="playersTableBody">
+                <!-- Дані будуть додані через JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function loadDatabase() {
+            const database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+            const tableBody = document.getElementById('playersTableBody');
+            
+            tableBody.innerHTML = '';
+            
+            if (Object.keys(database).length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="no-data">Немає даних про гравців</td></tr>';
+                return;
+            }
+            
+            // Сортуємо гравців за кількістю монет (за спаданням)
+            const sortedPlayers = Object.values(database).sort((a, b) => b.coins - a.coins);
+            
+            sortedPlayers.forEach(player => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${player.name}</td>
+                    <td>${player.email}</td>
+                    <td class="coins-count">${player.coins} монет</td>
+                    <td>${player.loginTime}</td>
+                    <td>${player.lastUpdate}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Оновлюємо базу даних кожні 2 секунди
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDatabase();
+            setInterval(loadDatabase, 2000);
+        });
+    </script>
+</body>
+</html>

@@ -3,20 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brawl Stars Clicker</title>
+    <title>Brawl Stars Clicker - Гра</title>
     <style>
         body {
             margin: 0;
-            padding: 0;
+            padding: 20px;
             background-color: #1e90ff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
             font-family: Arial, sans-serif;
+        }
+
+        .login-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .login-input {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+            border: 2px solid #000;
+            border-radius: 5px;
+        }
+
+        .login-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: gold;
+            border: none;
+            border-radius: 5px;
             cursor: pointer;
-            user-select: none;
         }
 
         .coins-display {
@@ -24,16 +39,17 @@
             font-weight: bold;
             color: gold;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
+            text-align: center;
+            margin: 20px 0;
         }
 
         .character {
             width: 200px;
             height: 200px;
+            display: block;
+            margin: 0 auto;
             transition: transform 0.1s;
+            cursor: pointer;
         }
 
         .character:active {
@@ -49,6 +65,18 @@
             pointer-events: none;
         }
 
+        .admin-link {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #1e90ff;
+            font-weight: bold;
+        }
+
         @keyframes floatUp {
             0% {
                 transform: translateY(0);
@@ -62,18 +90,70 @@
     </style>
 </head>
 <body>
+    <a href="bd.html" class="admin-link">База даних</a>
+
+    <div class="login-section">
+        <input type="text" id="userName" class="login-input" placeholder="Введіть ваше ім'я">
+        <input type="email" id="userEmail" class="login-input" placeholder="Введіть ваш email">
+        <button class="login-btn" onclick="login()">Увійти в гру</button>
+    </div>
+
     <div class="coins-display" id="coins">0 монет</div>
     <img src="ash.png" alt="Ash" class="character" id="character">
 
     <script>
         let coins = 0;
+        let currentUser = null;
         const character = document.getElementById('character');
         const coinsDisplay = document.getElementById('coins');
 
+        // Перевірка чи користувач вже залогінений
+        function checkLogin() {
+            const savedUser = localStorage.getItem('currentUser');
+            const savedCoins = localStorage.getItem('userCoins');
+            
+            if (savedUser && savedCoins) {
+                currentUser = JSON.parse(savedUser);
+                coins = parseInt(savedCoins);
+                coinsDisplay.textContent = coins + ' монет';
+                updateDatabase();
+            }
+        }
+
+        // Функція входу
+        function login() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            
+            if (name && email) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    loginTime: new Date().toLocaleString()
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('userCoins', coins.toString());
+                
+                updateDatabase();
+                alert('Вітаємо в грі, ' + name + '!');
+            } else {
+                alert('Будь ласка, заповніть всі поля!');
+            }
+        }
+
+        // Функція додавання монет
         function addCoin() {
             coins++;
             coinsDisplay.textContent = coins + ' монет';
             
+            // Зберігаємо монети
+            if (currentUser) {
+                localStorage.setItem('userCoins', coins.toString());
+                updateDatabase();
+            }
+            
+            // Ефект кліку
             const clickEffect = document.createElement('div');
             clickEffect.className = 'click-effect';
             clickEffect.textContent = '+1';
@@ -86,13 +166,26 @@
             }, 1000);
         }
 
-        character.addEventListener('click', addCoin);
-
-        document.body.addEventListener('click', function(event) {
-            if (event.target !== character) {
-                addCoin();
+        // Оновлення бази даних
+        function updateDatabase() {
+            if (currentUser) {
+                let database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+                
+                database[currentUser.email] = {
+                    name: currentUser.name,
+                    email: currentUser.email,
+                    coins: coins,
+                    lastUpdate: new Date().toLocaleString(),
+                    loginTime: currentUser.loginTime
+                };
+                
+                localStorage.setItem('gameDatabase', JSON.stringify(database));
             }
-        });
+        }
+
+        // Обробники подій
+        character.addEventListener('click', addCoin);
+        document.addEventListener('DOMContentLoaded', checkLogin);
     </script>
 </body>
 </html>
