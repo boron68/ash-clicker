@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brawl Stars Clicker - Гра</title>
     <style>
+        /* Весь CSS залишається як був */
         body {
             margin: 0;
             padding: 0;
@@ -14,7 +15,6 @@
             overflow: hidden;
         }
 
-        /* Екран входу */
         .login-screen {
             position: fixed;
             top: 0;
@@ -76,7 +76,6 @@
             margin-top: 20px;
         }
 
-        /* Екран гри */
         .game-screen {
             display: none;
             flex-direction: column;
@@ -175,7 +174,6 @@
             pointer-events: none;
         }
 
-        /* Модальне вікно пароля */
         .password-modal {
             display: none;
             position: fixed;
@@ -285,14 +283,34 @@
         // Секретний пароль розробника
         const DEVELOPER_PASSWORD = "admin123";
 
+        // Ключ для зберігання даних в localStorage (унікальний для всіх)
+        const STORAGE_KEY = "brawlStarsClickerDatabase";
+
+        // Функція для отримання даних з "бази даних"
+        function getDatabase() {
+            const db = localStorage.getItem(STORAGE_KEY);
+            return db ? JSON.parse(db) : {};
+        }
+
+        // Функція для збереження даних в "базу даних"
+        function saveDatabase(database) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+        }
+
         // Перевірка чи користувач вже залогінений при завантаженні
         function checkLogin() {
             const savedUser = localStorage.getItem('currentUser');
-            const savedCoins = localStorage.getItem('userCoins');
             
-            if (savedUser && savedCoins) {
+            if (savedUser) {
                 currentUser = JSON.parse(savedUser);
-                coins = parseInt(savedCoins);
+                
+                // Отримуємо актуальні дані з бази
+                const database = getDatabase();
+                if (database[currentUser.email]) {
+                    coins = database[currentUser.email].coins;
+                } else {
+                    coins = 0;
+                }
                 
                 // Показуємо екран гри
                 showGameScreen();
@@ -334,7 +352,14 @@
                 
                 // Зберігаємо дані користувача
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                localStorage.setItem('userCoins', coins.toString());
+                
+                // Отримуємо дані з бази або створюємо нового гравця
+                const database = getDatabase();
+                if (database[email]) {
+                    coins = database[email].coins;
+                } else {
+                    coins = 0;
+                }
                 
                 // Показуємо екран гри
                 showGameScreen();
@@ -359,12 +384,14 @@
         // Функція виходу
         function logout() {
             if (confirm('Ви впевнені, що хочете вийти?')) {
+                // Оновлюємо базу даних перед виходом
+                updateDatabase();
+                
                 currentUser = null;
                 coins = 0;
                 
                 // Видаляємо дані користувача
                 localStorage.removeItem('currentUser');
-                localStorage.removeItem('userCoins');
                 
                 // Очищаємо поля
                 document.getElementById('userName').value = '';
@@ -417,7 +444,6 @@
             
             // Зберігаємо монети
             if (currentUser) {
-                localStorage.setItem('userCoins', coins.toString());
                 updateDatabase();
             }
             
@@ -437,7 +463,7 @@
         // Оновлення бази даних
         function updateDatabase() {
             if (currentUser) {
-                let database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+                let database = getDatabase();
                 
                 database[currentUser.email] = {
                     name: currentUser.name,
@@ -447,7 +473,7 @@
                     loginTime: currentUser.loginTime
                 };
                 
-                localStorage.setItem('gameDatabase', JSON.stringify(database));
+                saveDatabase(database);
             }
         }
 

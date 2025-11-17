@@ -124,6 +124,10 @@
     </div>
 
     <script>
+        // Ключ для доступу до бази даних (має співпадати з index.html)
+        const STORAGE_KEY = "brawlStarsClickerDatabase";
+        const DEVELOPER_PASSWORD = "admin123";
+
         function checkAccess() {
             const hasAccess = sessionStorage.getItem('dbAccess') === 'true';
             
@@ -140,10 +144,21 @@
             return true;
         }
 
+        // Функція для отримання даних з бази
+        function getDatabase() {
+            const db = localStorage.getItem(STORAGE_KEY);
+            return db ? JSON.parse(db) : {};
+        }
+
+        // Функція для збереження даних в базу
+        function saveDatabase(database) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+        }
+
         function loadDatabase() {
             if (!checkAccess()) return;
 
-            const database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+            const database = getDatabase();
             const tableBody = document.getElementById('databaseContent');
             
             // Оновлюємо статистику
@@ -212,20 +227,13 @@
             const newCoins = parseInt(inputElement.value);
             
             if (!isNaN(newCoins) && newCoins >= 0) {
-                let database = JSON.parse(localStorage.getItem('gameDatabase') || '{}');
+                let database = getDatabase();
                 
                 if (database[email]) {
-                    // Оновлюємо монети в базі даних
                     database[email].coins = newCoins;
                     database[email].lastUpdate = new Date().toLocaleString();
                     
-                    // Зберігаємо оновлену базу даних
-                    localStorage.setItem('gameDatabase', JSON.stringify(database));
-                    
-                    // Оновлюємо монети в грі, якщо цей гравець зараз активний
-                    updateGameCoins(email, newCoins);
-                    
-                    // Перезавантажуємо таблицю
+                    saveDatabase(database);
                     loadDatabase();
                     
                     alert(`Монети для ${database[email].name} оновлено до ${newCoins}`);
@@ -233,22 +241,6 @@
             } else {
                 alert('Будь ласка, введіть коректне число монет');
                 inputElement.focus();
-            }
-        }
-
-        function updateGameCoins(email, newCoins) {
-            // Оновлюємо монети в грі, якщо цей гравець зараз залогінений
-            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-            
-            if (currentUser && currentUser.email === email) {
-                // Оновлюємо монети в localStorage гри
-                localStorage.setItem('userCoins', newCoins.toString());
-                
-                // Можна також оновити сторінку гри, якщо вона відкрита
-                // Це спрацює, якщо гра відкрита в іншій вкладці
-                if (window.opener && !window.opener.closed) {
-                    window.opener.location.reload();
-                }
             }
         }
 
@@ -264,12 +256,12 @@
             }
             
             loadDatabase();
+            setInterval(loadDatabase, 2000);
         });
 
         // Додаємо обробник Enter для полів вводу
         document.addEventListener('keypress', function(event) {
             if (event.key === 'Enter') {
-                // Знаходимо батьківський рядок та email
                 const input = event.target;
                 if (input.classList.contains('coins-input')) {
                     const email = input.id.replace('coins-', '');
