@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawl Stars Clicker</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1e90ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .coins-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: gold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .character {
+            width: 200px;
+            height: 200px;
+            transition: transform 0.1s;
+        }
+
+        .character:active {
+            transform: scale(0.95);
+        }
+
+        .click-effect {
+            position: absolute;
+            font-size: 24px;
+            color: gold;
+            font-weight: bold;
+            animation: floatUp 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="coins-display" id="coins">0 монет</div>
+    <img src="ash.png" alt="Ash" class="character" id="character">
+
+    <script>
+        let coins = 0;
+        const character = document.getElementById('character');
+        const coinsDisplay = document.getElementById('coins');
+
+        function addCoin() {
+            coins++;
+            coinsDisplay.textContent = coins + ' монет';
+            
+            const clickEffect = document.createElement('div');
+            clickEffect.className = 'click-effect';
+            clickEffect.textContent = '+1';
+            clickEffect.style.left = (event.clientX - 20) + 'px';
+            clickEffect.style.top = (event.clientY - 20) + 'px';
+            document.body.appendChild(clickEffect);
+            
+            setTimeout(() => {
+                clickEffect.remove();
+            }, 1000);
+        }
+
+        character.addEventListener('click', addCoin);
+
+        document.body.addEventListener('click', function(event) {
+            if (event.target !== character) {
+                addCoin();
+            }
+        });
+    </script>
+</body>
+</html>
